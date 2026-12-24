@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="formbox"><h1>Ajouter un avis</h1><p>{{ dealer.name }}</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Publier mon avis</button></form></section>{% endblock %}

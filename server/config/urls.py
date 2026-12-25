@@ -1,4 +1,4 @@
-
+from django.views.generic import TemplateView
 from django.contrib import admin
 from django.urls import path
 from django.contrib.auth import views as auth_views
@@ -11,4 +11,13 @@ urlpatterns.append(
 
 urlpatterns.append(
     path("djangoapp/logout", views.logout_user, name="api_logout")
+)
+
+
+urlpatterns.append(
+    path("djangoapp/register",views.registration,name="api_register")
+)
+
+urlpatterns.append(
+    path("react-register/",TemplateView.as_view(template_name="index.html"),name="react_register")
 )

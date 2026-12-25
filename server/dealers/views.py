@@ -1,4 +1,5 @@
 import json
+from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render,redirect,get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -83,3 +84,53 @@ def logout_user(request):
     return JsonResponse({
         "userName": ""
     })
+
+
+@require_POST
+def registration(request):
+    try:
+        data = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return JsonResponse(
+            {"error": "Invalid JSON"},
+            status=400
+        )
+
+    username = str(data.get("userName", "")).strip()
+    password = data.get("password", "")
+    first_name = str(data.get("firstName", "")).strip()
+    last_name = str(data.get("lastName", "")).strip()
+    email = str(data.get("email", "")).strip()
+
+    if not all([username, password, first_name, last_name, email]):
+        return JsonResponse(
+            {"error": "All fields are required"},
+            status=400
+        )
+
+    if User.objects.filter(username=username).exists():
+        return JsonResponse({
+            "userName": username,
+            "error": "Already Registered"
+        }, status=409)
+
+    if len(password) < 8:
+        return JsonResponse(
+            {"error": "Password must contain at least 8 characters"},
+            status=400
+        )
+
+    user = User.objects.create_user(
+        username=username,
+        password=password,
+        first_name=first_name,
+        last_name=last_name,
+        email=email
+    )
+
+    login(request, user)
+
+    return JsonResponse({
+        "userName": user.username,
+        "status": "Authenticated"
+    }, status=201)

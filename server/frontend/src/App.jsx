@@ -1,5 +1,7 @@
 import { useState } from "react";
 import "./App.css";
+import Register from "./components/Register";
+
 
 function getCookie(name) {
   const cookie = document.cookie
@@ -13,7 +15,9 @@ function App() {
   const [username, setUsername] = useState(
     sessionStorage.getItem("username") || ""
   );
-
+  const [showRegister, setShowRegister] = useState(
+  window.location.pathname === "/react-register/"
+);
   const [message, setMessage] = useState("");
 
   async function handleLogout() {
@@ -44,12 +48,16 @@ function App() {
   }
 
   return (
-    <main className="app-container">
-      <header>
-        <h1>AutoAvis</h1>
-        <p>Plateforme d'avis sur les concessionnaires automobiles</p>
-      </header>
+  <main className="app-container">
 
+    <header>
+      <h1>AutoAvis</h1>
+      <p>Plateforme d'avis sur les concessionnaires automobiles</p>
+    </header>
+
+    {showRegister ? (
+      <Register />
+    ) : (
       <section>
         {username ? (
           <>
@@ -62,18 +70,26 @@ function App() {
         ) : (
           <>
             <h2>Bienvenue sur AutoAvis</h2>
+
             <p>Connectez-vous pour partager votre expérience.</p>
 
             <a href="/login/">Se connecter</a>
-            <br />
-            <a href="/register/">Créer un compte</a>
+
+            <button
+              type="button"
+              onClick={() => setShowRegister(true)}
+            >
+              Créer un compte
+            </button>
           </>
         )}
 
         {message && <p role="status">{message}</p>}
       </section>
-    </main>
-  );
+    )}
+
+  </main>
+ );
 }
 
 export default App;

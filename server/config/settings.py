@@ -81,7 +81,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 # Vite outputs assets into frontend/dist/assets. The directory must exist after npm run build.
-STATICFILES_DIRS = [BASE_DIR / 'frontend' / 'dist' / 'assets']
+STATICFILES_DIRS = [BASE_DIR / 'frontend' / 'dist']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

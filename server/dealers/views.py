@@ -1,8 +1,9 @@
+import json
+from django.contrib.auth import authenticate, login
 from django.shortcuts import render,redirect,get_object_or_404
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_POST
 from .models import Dealer,Review,CarMake,CarModel
 from .forms import RegisterForm,ReviewForm
 
@@ -37,3 +38,38 @@ def api_reviews(request,pk):
  get_object_or_404(Dealer,pk=pk)
  return JsonResponse({'reviews':[{'id':r.id,'name':r.user.username,'review':r.text,'purchase':r.purchase,'time':r.created_at.isoformat()} for r in Review.objects.filter(dealer_id=pk).select_related('user')]})
 def api_cars(request):return JsonResponse({'makes':[{'id':m.id,'name':m.name} for m in CarMake.objects.all()],'models':[{'id':m.id,'name':m.name,'year':m.year,'make':m.make.name} for m in CarModel.objects.select_related('make')]})
+
+@require_POST
+def login_user(request):
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"status": "error", "message": "Invalid JSON"},
+            status=400
+        )
+
+    username = data.get("userName", "")
+    password = data.get("password", "")
+
+    user = authenticate(
+        request,
+        username=username,
+        password=password
+    )
+
+    if user is None:
+        return JsonResponse(
+            {
+                "status": "error",
+                "message": "Invalid credentials"
+            },
+            status=401
+        )
+
+    login(request, user)
+
+    return JsonResponse({
+        "status": "success",
+        "userName": user.username
+    })

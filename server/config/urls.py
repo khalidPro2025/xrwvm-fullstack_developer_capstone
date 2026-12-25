@@ -8,3 +8,7 @@ urlpatterns=[path('admin/',admin.site.urls),path('',views.home,name='home'),path
 urlpatterns.append(
     path("djangoapp/login", views.login_user, name="api_login")
 )
+
+urlpatterns.append(
+    path("djangoapp/logout", views.logout_user, name="api_logout")
+)

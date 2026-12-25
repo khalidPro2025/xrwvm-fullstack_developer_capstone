@@ -1,0 +1,28 @@
+async function handleLogout() {
+    const username = sessionStorage.getItem("username");
+
+    const csrfToken = document.cookie
+        .split("; ")
+        .find(row => row.startsWith("csrftoken="))
+        ?.split("=")[1];
+
+    const response = await fetch("/djangoapp/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "X-CSRFToken": csrfToken || ""
+        }
+    });
+
+    if (response.ok) {
+        sessionStorage.removeItem("username");
+        alert("Déconnexion réussie : " + (username || "utilisateur"));
+        window.location.href = "/";
+    } else {
+        alert("Erreur lors de la déconnexion.");
+    }
+}
+
+<button type="button" onClick={handleLogout}>
+    Logout
+</button>

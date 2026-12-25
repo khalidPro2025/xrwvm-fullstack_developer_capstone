@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Déconnexion - AutoAvis</title>
+</head>
+<body>
+
+    <h1>Bienvenue sur AutoAvis</h1>
+
+    <button type="button" id="logoutBtn">
+        Logout
+    </button>
+
+    <script>
+        async function handleLogout() {
+            const username = sessionStorage.getItem("username");
+
+            const csrfToken = document.cookie
+                .split("; ")
+                .find(row => row.startsWith("csrftoken="))
+                ?.split("=")[1];
+
+            try {
+                const response = await fetch("/djangoapp/logout", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": csrfToken || ""
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error("Échec de la déconnexion");
+                }
+
+                sessionStorage.removeItem("username");
+
+                alert(
+                    "Déconnexion réussie : " +
+                    (username || "utilisateur")
+                );
+
+                window.location.href = "/";
+
+            } catch (error) {
+                alert("Erreur lors de la déconnexion.");
+                console.error(error);
+            }
+        }
+
+        document.getElementById("logoutBtn")
+            .addEventListener("click", handleLogout);
+    </script>
+
+</body>
+</html>

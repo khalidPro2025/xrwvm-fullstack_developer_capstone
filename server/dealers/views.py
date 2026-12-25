@@ -1,5 +1,5 @@
 import json
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import render,redirect,get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
@@ -72,4 +72,14 @@ def login_user(request):
     return JsonResponse({
         "status": "success",
         "userName": user.username
+    })
+
+from django.views.decorators.http import require_POST
+
+@require_POST
+def logout_user(request):
+    logout(request)
+
+    return JsonResponse({
+        "userName": ""
     })
